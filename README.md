@@ -35,13 +35,13 @@ Confidential Cloud Computing
 Cryptography for Data Science
 
 ⚙️ Technologies Used
-Technology	Purpose
-Python	Core programming language
-TenSEAL	Homomorphic encryption library
-CKKS Scheme	Encryption for real-number computation
-NumPy	Data processing and simulation
-🔬 System Architecture
+Technology |	 Purpose
+Python	   |   Core programming language
+TenSEAL	   |   Homomorphic encryption library
+CKKS       |   Scheme	Encryption for real-number computation
+NumPy	     |   Data processing and simulation
 
+🔬 System Architecture
 Data Generation
 Synthetic medical data is created, including:
 
