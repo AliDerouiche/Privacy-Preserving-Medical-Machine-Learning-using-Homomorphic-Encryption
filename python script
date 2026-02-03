@@ -1,0 +1,85 @@
+import tenseal as ts
+import numpy as np
+
+# =========================================================
+# 1️⃣ Synthetic Medical Dataset
+# =========================================================
+
+ages = np.array([25, 30, 35, 40, 45], dtype=float)
+glucose = np.array([85, 90, 96, 102, 108], dtype=float)
+
+n = len(ages)
+
+# =========================================================
+# 2️⃣ Create CKKS Encryption Context
+# =========================================================
+
+context = ts.context(
+    ts.SCHEME_TYPE.CKKS,
+    poly_modulus_degree=8192,
+    coeff_mod_bit_sizes=[60, 40, 40, 60]
+)
+context.generate_galois_keys()
+context.global_scale = 2**40
+
+enc_ages = ts.ckks_vector(context, ages)
+enc_glucose = ts.ckks_vector(context, glucose)
+
+# =========================================================
+# 3️⃣ Initialize Model Parameters (encrypted)
+# Model: y = w*x + b
+# =========================================================
+
+w = 0.0
+b = 0.0
+
+enc_w = ts.ckks_vector(context, [w])
+enc_b = ts.ckks_vector(context, [b])
+
+learning_rate = 0.0005
+epochs = 8
+
+# =========================================================
+# 4️⃣ Gradient Descent Training on Encrypted Data
+# =========================================================
+
+for epoch in range(epochs):
+
+    # Repeat parameters to match vector size
+    enc_w_vec = ts.ckks_vector(context, [enc_w.decrypt()[0]] * n)
+    enc_b_vec = ts.ckks_vector(context, [enc_b.decrypt()[0]] * n)
+
+    # Predictions: w*x + b
+    enc_pred = enc_ages * enc_w_vec + enc_b_vec
+
+    # Error: pred - y
+    enc_error = enc_pred - enc_glucose
+
+    # Gradients
+    enc_dw = (enc_error * enc_ages).sum() * (2.0 / n)
+    enc_db = enc_error.sum() * (2.0 / n)
+
+    # Decrypt only gradients (simulating trusted updater)
+    dw = enc_dw.decrypt()[0]
+    db = enc_db.decrypt()[0]
+
+    # Update parameters
+    w -= learning_rate * dw
+    b -= learning_rate * db
+
+    enc_w = ts.ckks_vector(context, [w])
+    enc_b = ts.ckks_vector(context, [b])
+
+    print(f"Epoch {epoch+1}: w={w:.4f}, b={b:.4f}")
+
+# =========================================================
+# 5️⃣ Encrypted Prediction
+# =========================================================
+
+new_age = 50.0
+enc_new_age = ts.ckks_vector(context, [new_age])
+
+enc_prediction = enc_new_age * enc_w + enc_b
+prediction = enc_prediction.decrypt()[0]
+
+print("\n🔮 Predicted glucose for age 50:", round(prediction, 2))
