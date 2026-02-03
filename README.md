@@ -70,25 +70,10 @@ A new patient's age is encrypted, and the model predicts glucose levels without 
 
 We train a Linear Regression model:
 
-𝑦
-=
-𝑤
-𝑥
-+
-𝑏
-y=wx+b
-
+𝑦 = 𝑤𝑥 + 𝑏
 Where:
-
-𝑥
 x = Patient age (encrypted)
-
-𝑦
 y = Glucose level
-
-𝑤
-,
-𝑏
 w,b = Model parameters learned using encrypted gradient descent
 
 Training Characteristics
@@ -148,7 +133,6 @@ This work lies at the intersection of:
 It reflects ongoing research in privacy-preserving artificial intelligence and secure data analytics.
 
 👨‍💻 Author
-
 Ali Derouiche
 Cybersecurity & Artificial Intelligence Engineer
 Focused on Privacy-Preserving AI, Cryptography, and Secure Systems
